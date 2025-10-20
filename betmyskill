@@ -1,0 +1,76 @@
+my-website/
+├── index.html
+├── styles.css
+├── script.js
+├── Dockerfile
+├── render.yaml
+├── sitemap.xml
+└── robots.txt
+# Use the official Nginx image
+FROM nginx:stable-alpine
+
+# Remove default nginx static assets
+RUN rm -rf /usr/share/nginx/html/*
+
+# Copy your static files into the nginx html folder
+COPY . /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"]
+services:
+  - type: web
+    name: my-static-site        # change to your project name
+    env: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    region: frankfurt           # better latency in SA (optional)
+    buildCommand: ""
+    startCommand: ""
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://my-static-site.onrender.com/</loc>
+    <lastmod>2025-10-20</lastmod>
+    <priority>1.00</priority>
+  </url>
+</urlset>
+User-agent: *
+Allow: /
+
+Sitemap: https://my-static-site.onrender.com/sitemap.xml
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Website Title</title>
+  <meta name="description" content="A short and clear description of what your website is about.">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1>Welcome to My Website 🚀</h1>
+  <p>This is a static site deployed with Render and Docker.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  text-align: center;
+  padding: 50px;
+}
+h1 {
+  color: #333;
+}
+console.log("Website is live on Render! 🚀");
+git init
+git add .
+git commit -m "Initial static site with Dockerfile and render.yaml"
+git branch -M main
+git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO>.git
+git push -u origin main
